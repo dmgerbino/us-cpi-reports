@@ -23,7 +23,7 @@
 <meta name="twitter:description" content="Every change to The Inflation Ladder's pages, by date, newest first.">
 <meta name="twitter:image" content="https://dmgerbino.github.io/us-cpi-reports/og/2026-11.png">
 <meta name="twitter:image:alt" content="The Inflation Ladder, November 2026: cheaper gas is hiding faster price growth everywhere else. All items 3.7% over the year, core 2.9%, gasoline down 8.6% in the month.">
-<script>try{const t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<script>try{const t=localStorage.getItem('ul-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Serif:wght@500;600&display=swap">
@@ -43,8 +43,16 @@
 :root[data-theme=dark]{color-scheme:dark}
 .topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:.875rem;color:var(--muted)}
 .topbar a{color:var(--muted)}
-.theme{font:inherit;font-size:.875rem;color:var(--ink);background:var(--surface);border:1px solid var(--rule);border-radius:16px;padding:8px 14px;min-height:40px;cursor:pointer}
-.theme:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.topbar{justify-content:flex-end;gap:8px}.topbar .home{margin-right:auto}
+:root{--toggle-track:#1F1F1F;--toggle-knob:#F0EDEA}:root[data-theme=light]{--toggle-track:#E2DFD8;--toggle-knob:#FFFFFF}
+.toggle{position:relative;display:inline-block;width:52px;height:28px;cursor:pointer;flex:none}
+.toggle input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.toggle-track{position:absolute;inset:0;border-radius:14px;background:var(--toggle-track);border:1px solid var(--rule)}
+.toggle-track::after{content:;position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:50%;background:var(--toggle-knob);border:1px solid var(--rule);transition:transform .28s cubic-bezier(.34,1.56,.64,1)}
+.toggle input:checked+.toggle-track::after{transform:translateX(24px)}
+.toggle input:focus-visible+.toggle-track{outline:3px solid var(--up);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.toggle-track::after{transition:none}}
+.label{font-size:.875rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:600}
 *{box-sizing:border-box;min-width:0}
 html{background:var(--bg);scroll-padding-top:16px}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:1rem;line-height:1.6;overflow-x:clip;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;
@@ -133,7 +141,7 @@ details+details{margin-top:-8px}
 </head>
 <body>
 <div class="wrap">
-<div class="topbar"><a href="archive.html">All monthly reports</a><button class="theme" id="themeBtn" type="button">Light mode</button></div>
+<div class="topbar"><a class="home" href="archive.html">All monthly reports</a><span id="theme-label" aria-live="polite">Dark mode</span><label class="toggle" for="theme-toggle"><input type="checkbox" id="theme-toggle" role="switch" aria-label="Dark mode" aria-checked="true" checked><span class="toggle-track"></span></label></div>
 
   <header>
     <div class="label">The Inflation Ladder · Changes</div>
@@ -215,6 +223,7 @@ gbar('monthly',mo);gbar('weekly',wk);
 const rg=[['U.S.',3.393,0.498],['East Coast',3.346,0.504],['Midwest',3.130,0.440],['Gulf Coast',2.944,0.452],['Rocky Mountain',3.098,0.551],['West Coast',4.511,0.660],['California',5.051,0.888]];
 $('regions').innerHTML=`<thead><tr><th>Region</th><th>Price</th><th>Vs. year ago</th></tr></thead><tbody>${rg.map(([n,v,y])=>`<tr><td>${n}</td><td>$${v.toFixed(2)}</td><td class="up">+$${y.toFixed(2)}</td></tr>`).join('')}</tbody>`;
 const log=[
+ ['December 19, 2026, 1:15 PM ET','Matched the standard report-site design: the light and dark switch in the top bar and the small blue section labels now look the same as on The Unemployment Ladder, and the light or dark choice carries over between the two sites.'],
  ['December 19, 2026, 12:05 PM ET','Went live on GitHub Pages: the main page, the November 2026 report, the gasoline deep dive, this Changes page and an archive page. Took off the private review notes and the internal plan. Added share images, preview tags for X and LinkedIn, a light and dark switch, and links to The Unemployment Ladder.'],
  ['December 18, 2026, 10:45 PM ET','Added two cycle plots to the gasoline deep dive, five years of monthly pump prices and Brent crude prices from EIA, with a short guide on how to read a cycle plot and a table of the numbers behind them.'],
  ['December 18, 2026, 10:36 PM ET','Added this Changes page, linked from the footer of each view. The report\u2019s Updates section now points here, and the plan gains a Changes row.'],
@@ -242,8 +251,10 @@ const cro=new ResizeObserver(drawC);cro.observe($('cycle'));
 const ctbl=(id,D,u,d)=>{$(id).innerHTML=`<caption class="small muted" style="text-align:left;padding:8px 10px">${u}</caption><thead><tr><th>Year</th>${MO.map(m=>`<th>${m}</th>`).join('')}</tr></thead><tbody>${D.map((a,i)=>`<tr><td>${YR[i]}</td>${a.map(v=>`<td>${v==null?'':v.toFixed(d)}</td>`).join('')}</tr>`).join('')}</tbody>`};
 ctbl('cycTblGas',GAS,'Regular gasoline, dollars per gallon (EIA)',2);ctbl('cycTblOil',OIL,'Brent crude, dollars per barrel (EIA)',2);
 $('stepList').innerHTML=steps.map(([a,b])=>`<li><b>${a}.</b> ${b}</li>`).join('');
-const tb=document.getElementById('themeBtn'),root=document.documentElement,lab=()=>{tb.textContent=root.dataset.theme==='light'?'Dark mode':'Light mode'};lab();
-tb.addEventListener('click',()=>{root.dataset.theme=root.dataset.theme==='light'?'dark':'light';try{localStorage.setItem('theme',root.dataset.theme)}catch(e){}lab()});
+const r=document.documentElement,c=document.getElementById('theme-toggle'),l=document.getElementById('theme-label');
+const set=d=>{r.setAttribute('data-theme',d?'dark':'light');c.checked=d;c.setAttribute('aria-checked',String(d));l.textContent=d?'Dark mode':'Light mode'};
+set(r.getAttribute('data-theme')!=='light');
+c.addEventListener('change',()=>{set(c.checked);try{localStorage.setItem('ul-theme',c.checked?'dark':'light')}catch(e){}});
 }
 </script>
 </body>
